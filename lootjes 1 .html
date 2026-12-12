@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Lootjes Trekken & Secret Santa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg-deep:#0e241b;--bg-card:#fdfaf5;--primary:#b91c1c;--primary-hover:#991b1b;--forest:#164230;--text-main:#1f2937;--text-muted:#6b7280;--border:#e5ded3;--radius:18px;--shadow:0 20px 45px -15px rgba(0,0,0,.45)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:radial-gradient(circle at top,#183b2c 0%,var(--bg-deep) 75%);color:var(--text-main);min-height:100vh;padding:24px 16px 60px;position:relative;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(rgba(255,255,255,.18) 1.5px,transparent 1.5px),radial-gradient(rgba(255,255,255,.1) 1px,transparent 1px);background-size:70px 70px,45px 45px;background-position:0 0,22px 28px}
+.container{max-width:680px;margin:0 auto;position:relative;z-index:1}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;color:#fff}
+.brand-icon{font-size:28px;background:rgba(255,255,255,.12);width:46px;height:46px;border-radius:14px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.18)}
+.brand h1{font-family:'Fraunces',Georgia,serif;font-size:1.35rem;font-weight:700}
+.brand p{font-size:.8rem;color:#a7f3d0}
+.lang-toggle{display:flex;background:rgba(255,255,255,.12);padding:4px;border-radius:999px;border:1px solid rgba(255,255,255,.18)}
+.lang-btn{border:none;background:transparent;color:#e5e7eb;padding:6px 12px;border-radius:999px;font-size:.82rem;font-weight:600;cursor:pointer}
+.lang-btn.active{background:#fff;color:var(--forest)}
+.card{background:var(--bg-card);border-radius:var(--radius);padding:28px;box-shadow:var(--shadow);margin-bottom:20px}
+h2{font-family:'Fraunces',Georgia,serif;font-size:1.5rem;color:var(--forest);margin-bottom:6px}
+.subtitle{color:var(--text-muted);font-size:.92rem;margin-bottom:22px;line-height:1.5}
+.mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px}
+.mode-option{border:2px solid var(--border);background:#fff;border-radius:14px;padding:14px;text-align:left;cursor:pointer;font-family:inherit}
+.mode-option.active{border-color:var(--forest);background:#f0fdf4}
+.mode-option strong{display:block;font-size:.92rem;color:var(--forest);margin-bottom:3px}
+.mode-option span{display:block;font-size:.78rem;color:var(--text-muted);line-height:1.35}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+label{display:block;font-size:.82rem;font-weight:700;color:var(--forest);margin-bottom:6px;text-transform:uppercase;letter-spacing:.03em}
+input[type=text],input[type=date],select{width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:12px;font-family:inherit;font-size:.95rem;background:#fff;color:var(--text-main)}
+input:focus,select:focus{outline:none;border-color:var(--forest)}
+.participant-row,.exclusion-row{display:flex;gap:8px;margin-bottom:10px;align-items:center}
+.btn-icon{border:1.5px solid var(--border);background:#fff;color:#9ca3af;width:42px;height:42px;border-radius:12px;cursor:pointer;flex-shrink:0}
+.btn-icon:hover{border-color:var(--primary);color:var(--primary)}
+.btn-secondary{background:#fff;border:1.5px dashed #cbd5e1;color:var(--forest);padding:10px 16px;border-radius:12px;font-weight:600;font-size:.9rem;cursor:pointer;width:100%;margin-bottom:20px;font-family:inherit}
+.btn-secondary:hover{border-color:var(--forest)}
+.exclusion-box{background:#fff;border:1.5px solid var(--border);border-radius:14px;padding:16px;margin-bottom:22px}
+.exclusion-box .btn-secondary{margin:10px 0 0}
+.excl-text{font-size:.85rem;color:var(--text-muted);white-space:nowrap}
+.btn-primary{width:100%;background:var(--primary);color:#fff;border:none;padding:15px 20px;border-radius:14px;font-size:1rem;font-weight:700;cursor:pointer;font-family:inherit;box-shadow:0 8px 20px -6px rgba(185,28,28,.55)}
+.btn-primary:hover{background:var(--primary-hover)}
+.error-msg{background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;padding:12px 14px;border-radius:12px;font-size:.88rem;margin-bottom:16px;display:none}
+.link-item{background:#fff;border:1.5px solid var(--border);border-radius:14px;padding:14px 16px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.link-item strong{color:var(--forest)}
+.link-actions{display:flex;gap:8px}
+.btn-small{padding:8px 13px;border-radius:10px;font-size:.82rem;font-weight:600;cursor:pointer;border:1.5px solid var(--border);background:#fff;color:var(--text-main);text-decoration:none;display:inline-flex;align-items:center;gap:5px;font-family:inherit}
+.btn-small.whatsapp{background:#dcfce7;border-color:#86efac;color:#166534}
+.btn-small.copied{background:var(--forest);color:#fff;border-color:var(--forest)}
+.reveal-wrapper{text-align:center}
+.gift-stage{background:linear-gradient(145deg,#164230,#0f2e21);color:#fff;border-radius:20px;padding:36px 24px;margin:20px 0;border:2px solid #d97706}
+.gift-stage p{margin-bottom:14px}
+.gift-box-btn{background:var(--primary);color:#fff;border:2px solid #fcd34d;padding:18px 28px;border-radius:16px;font-size:1.1rem;font-weight:700;cursor:pointer;font-family:inherit}
+.gift-box-btn:hover{transform:scale(1.04)}
+.drawn-name{font-family:'Fraunces',Georgia,serif;font-size:2.3rem;color:#fde68a;margin:10px 0 6px;animation:popIn .45s cubic-bezier(.175,.885,.32,1.275)}
+@keyframes popIn{0%{opacity:0;transform:scale(.7)}100%{opacity:1;transform:scale(1)}}
+.event-pills{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:16px}
+.pill{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);padding:6px 14px;border-radius:999px;font-size:.85rem;color:#ecfdf5}
+.wishlist-card{background:#fff;border:1.5px solid var(--border);border-radius:14px;padding:18px;margin-top:18px;text-align:left}
+.wishlist-card h3{font-family:'Fraunces',Georgia,serif;font-size:1.15rem;color:var(--forest);margin-bottom:8px}
+.wishlist-card .subtitle{margin-bottom:12px}
+.wish-item{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;background:#f9fafb;border-radius:10px;margin-bottom:8px;font-size:.92rem}
+.badge-live{display:inline-block;background:#dcfce7;color:#166534;font-size:.72rem;font-weight:700;padding:3px 8px;border-radius:999px;text-transform:uppercase;margin-left:6px}
+.hidden{display:none!important}
+@media(max-width:540px){.grid-2,.mode-switch{grid-template-columns:1fr}.card{padding:20px}}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="brand">
+      <div class="brand-icon">🎄</div>
+      <div><h1 data-i18n="appTitle">Family Lootjes & Secret Santa</h1><p data-i18n="appSubtitle">Christmas Gift Exchange</p></div>
+    </div>
+    <div class="lang-toggle">
+      <button class="lang-btn active" id="btn-en" onclick="setLang('en')">EN</button>
+      <button class="lang-btn" id="btn-nl" onclick="setLang('nl')">NL</button>
+    </div>
+  </header>
+
+  <!-- SETUP -->
+  <div id="setup-view" class="card">
+    <h2 data-i18n="setupTitle">Organize Your Christmas Draw</h2>
+    <p class="subtitle" data-i18n="setupDesc"></p>
+    <label data-i18n="modeLabel">Choose Experience Mode</label>
+    <div class="mode-switch">
+      <button type="button" class="mode-option active" id="mode-secret" onclick="selectMode('secret')"><strong data-i18n="mode1Title"></strong><span data-i18n="mode1Desc"></span></button>
+      <button type="button" class="mode-option" id="mode-live" onclick="selectMode('live')"><strong data-i18n="mode2Title"></strong><span data-i18n="mode2Desc"></span></button>
+    </div>
+    <div class="grid-2">
+      <div><label data-i18n="groupNameLabel"></label><input type="text" id="event-name" placeholder="Christmas 2026" /></div>
+      <div><label data-i18n="budgetLabel"></label><input type="text" id="budget" placeholder="€25" /></div>
+    </div>
+    <div style="margin-bottom:16px"><label data-i18n="dateLabel"></label><input type="date" id="event-date" /></div>
+    <label data-i18n="participantsLabel"></label>
+    <div id="participants-list"></div>
+    <button type="button" class="btn-secondary" onclick="addParticipant()" data-i18n="addPersonBtn"></button>
+    <div class="exclusion-box">
+      <label data-i18n="exclusionsLabel"></label>
+      <div id="exclusions-list"></div>
+      <button type="button" class="btn-secondary" onclick="addExclusion()" data-i18n="addExclusionBtn"></button>
+    </div>
+    <div class="error-msg" id="setup-error"></div>
+    <button type="button" class="btn-primary" onclick="generateDraw()" data-i18n="drawBtn"></button>
+  </div>
+
+  <!-- SHARE -->
+  <div id="share-view" class="card hidden">
+    <h2 data-i18n="shareTitle"></h2>
+    <p class="subtitle" data-i18n="shareDesc"></p>
+    <div id="links-container"></div>
+    <button type="button" class="btn-secondary" style="margin-top:12px" onclick="resetAll()" data-i18n="startOverBtn"></button>
+  </div>
+
+  <!-- REVEAL -->
+  <div id="reveal-view" class="card hidden">
+    <div class="reveal-wrapper">
+      <h2 id="reveal-event-title"></h2>
+      <p class="subtitle" id="reveal-greeting" style="margin-bottom:0"></p>
+      <div class="gift-stage">
+        <div id="unrevealed-state">
+          <p data-i18n="tapPrompt"></p>
+          <button type="button" class="gift-box-btn" onclick="openGiftBox()" data-i18n="openGiftBtn"></button>
+        </div>
+        <div id="revealed-state" class="hidden">
+          <p data-i18n="youDrewText"></p>
+          <div class="drawn-name" id="target-name"></div>
+          <div class="event-pills" id="event-meta-pills"></div>
+        </div>
+      </div>
+      <div id="live-wishlist-section" class="hidden">
+        <div class="wishlist-card">
+          <h3><span id="target-wishlist-heading"></span><span class="badge-live" data-i18n="liveBadge"></span></h3>
+          <p class="subtitle" data-i18n="targetWishSub"></p>
+          <div id="target-wishes-list"></div>
+        </div>
+        <div class="wishlist-card">
+          <h3 data-i18n="myWishHeading"></h3>
+          <p class="subtitle" data-i18n="myWishSub"></p>
+          <div id="my-wishes-list"></div>
+          <div class="participant-row" style="margin-top:10px">
+            <input type="text" id="new-wish-input" data-i18n-placeholder="wishPlaceholder" onkeydown="if(event.key==='Enter')addWishItem()" />
+            <button type="button" class="btn-small" onclick="addWishItem()" data-i18n="addWishBtn"></button>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="btn-secondary" style="margin-top:20px" onclick="location.href=location.pathname" data-i18n="createOwnBtn"></button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+/* ---------- Optional Firebase sync (set FIREBASE_ENABLED = true and fill config) ---------- */
+const FIREBASE_ENABLED = false;
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  databaseURL: "https://YOUR_PROJECT-default-rtdb.firebaseio.com",
+  projectId: "YOUR_PROJECT"
+};
+const CloudSync = {
+  db: null,
+  async init() {
+    if (!FIREBASE_ENABLED) return;
+    const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js");
+    const m = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js");
+    this.db = m.getDatabase(initializeApp(firebaseConfig));
+    Object.assign(this, { ref: m.ref, set: m.set, onValue: m.onValue });
+  },
+  key(g, p) { return `lootjes_${g}_${p}`; },
+  saveWishes(g, p, wishes) {
+    try { localStorage.setItem(this.key(g, p), JSON.stringify(wishes)); } catch (e) {}
+    if (this.db) this.set(this.ref(this.db, `groups/${g}/wishes/${p}`), wishes);
+  },
+  subscribeWishes(g, p, cb) {
+    let local = [];
+    try { local = JSON.parse(localStorage.getItem(this.key(g, p)) || "[]"); } catch (e) {}
+    cb(local);
+    if (this.db) this.onValue(this.ref(this.db, `groups/${g}/wishes/${p}`), s => cb(s.val() || []));
+  }
+};
+const ready = CloudSync.init();
+
+/* ---------- i18n ---------- */
+const i18n = {
+  en: {
+    appTitle: "Family Lootjes & Secret Santa", appSubtitle: "Christmas Gift Exchange",
+    setupTitle: "Organize Your Christmas Draw",
+    setupDesc: "Add family & friends, set optional exclusions so couples don't draw each other, and share private reveal links.",
+    modeLabel: "Choose Experience Mode",
+    mode1Title: "🎁 Secret Reveal Only", mode1Desc: "No database. Everything is stored inside the private links.",
+    mode2Title: "✨ Secret Reveal + Live Wishlists", mode2Desc: "Guests reveal their draw AND add/view gift wishlists.",
+    groupNameLabel: "Group / Event Name", budgetLabel: "Gift Budget", dateLabel: "Celebration Date",
+    participantsLabel: "Participants (Min. 3)", addPersonBtn: "+ Add Another Person",
+    exclusionsLabel: "Exclusions (Optional)", addExclusionBtn: "+ Add Rule",
+    drawBtn: "🎲 Draw Names & Generate Links", shareTitle: "All Names Drawn! 🎉",
+    shareDesc: "Send each person their private link via WhatsApp or text. Don't open anyone else's link, or you'll spoil the surprise!",
+    startOverBtn: "← Start a New Draw", tapPrompt: "Make sure nobody is peeking over your shoulder!",
+    openGiftBtn: "🎁 Tap to Open Your Secret Draw", youDrewText: "You are buying a Christmas gift for:",
+    liveBadge: "Live", targetWishSub: "Gift ideas added by your drawn person:",
+    myWishHeading: "📝 Your Own Wishlist", myWishSub: "Add ideas so your Secret Santa knows what to get you:",
+    wishPlaceholder: "e.g., Cozy wool socks, cookbook...", addWishBtn: "Add",
+    createOwnBtn: "🎄 Create Your Own Family Draw", personPlaceholder: "Name", cantDraw: "cannot draw",
+    copyLink: "Copy Link", copied: "Copied!", whatsapp: "WhatsApp",
+    helloName: n => `Merry Christmas, ${n}!`, targetWishTitle: n => `${n}'s Wishlist`,
+    noWishesYet: "No gift ideas added yet. Check back soon!",
+    budgetPill: b => `💰 Budget: ${b}`, datePill: d => `📅 Date: ${d}`,
+    errMin3: "Please enter at least 3 unique participant names.",
+    errImpossible: "Those exclusions make a valid draw impossible. Try removing one rule.",
+    waShareMsg: (g, grp, url) => `🎄 Hi ${g}! Here is your private link to draw your name for ${grp}: ${url}`
+  },
+  nl: {
+    appTitle: "Familie Lootjes Trekken", appSubtitle: "Kerst Cadeau-uitwisseling",
+    setupTitle: "Organiseer Jullie Kerstloting",
+    setupDesc: "Voeg familie & vrienden toe, stel optionele uitsluitingen in zodat partners elkaar niet trekken, en deel de geheime links.",
+    modeLabel: "Kies Type Loting",
+    mode1Title: "🎁 Alleen Geheim Lootje", mode1Desc: "Geen database nodig. Alles zit in de persoonlijke link.",
+    mode2Title: "✨ Geheim Lootje + Live Verlanglijstjes", mode2Desc: "Deelnemers zien hun lootje ÉN beheren live verlanglijstjes.",
+    groupNameLabel: "Groepsnaam / Feest", budgetLabel: "Cadeaubudget", dateLabel: "Datum Viering",
+    participantsLabel: "Deelnemers (Min. 3)", addPersonBtn: "+ Nog een deelnemer toevoegen",
+    exclusionsLabel: "Uitsluitingen (Optioneel)", addExclusionBtn: "+ Regel toevoegen",
+    drawBtn: "🎲 Lootjes Trekken & Links Maken", shareTitle: "De Lootjes Zijn Getrokken! 🎉",
+    shareDesc: "Stuur iedereen de persoonlijke link via WhatsApp of sms. Open niemands link, anders is de verrassing weg!",
+    startOverBtn: "← Nieuwe Loting Starten", tapPrompt: "Zorg dat er niemand over je schouder meekijkt!",
+    openGiftBtn: "🎁 Tik om je Lootje te Openen", youDrewText: "Jij koopt een kerstcadeau voor:",
+    liveBadge: "Live", targetWishSub: "Cadeau-ideeën van jouw getrokken lootje:",
+    myWishHeading: "📝 Jouw Eigen Verlanglijstje", myWishSub: "Zet hier ideeën neer voor degene die jou heeft getrokken:",
+    wishPlaceholder: "bijv. Warme sokken, kookboek...", addWishBtn: "Toevoegen",
+    createOwnBtn: "🎄 Zelf Lootjes Trekken Organiseren", personPlaceholder: "Naam", cantDraw: "mag niet trekken",
+    copyLink: "Kopieer Link", copied: "Gekopieerd!", whatsapp: "WhatsApp",
+    helloName: n => `Vrolijk Kerstfeest, ${n}!`, targetWishTitle: n => `Verlanglijstje van ${n}`,
+    noWishesYet: "Nog geen wensen ingevuld. Kijk later nog eens!",
+    budgetPill: b => `💰 Budget: ${b}`, datePill: d => `📅 Datum: ${d}`,
+    errMin3: "Vul minimaal 3 verschillende namen in.",
+    errImpossible: "Met deze uitsluitingen is geen geldige loting mogelijk. Verwijder een regel.",
+    waShareMsg: (g, grp, url) => `🎄 Hoi ${g}! Hier is jouw geheime link om je lootje te bekijken voor ${grp}: ${url}`
+  }
+};
+
+let currentLang = "en", selectedMode = "secret", revealPayload = null, myWishes = [];
+const $ = id => document.getElementById(id);
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+}
+function sanitizeKey(s) { return s.toLowerCase().replace(/[^a-z0-9]/g, "_"); }
+function encodePayload(obj) {
+  const bytes = new TextEncoder().encode(JSON.stringify(obj));
+  let bin = ""; bytes.forEach(b => bin += String.fromCharCode(b));
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function decodePayload(str) {
+  let b64 = str.replace(/-/g, "+").replace(/_/g, "/");
+  while (b64.length % 4) b64 += "=";
+  const bin = atob(b64), bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+
+function setLang(lang) {
+  currentLang = lang;
+  $("btn-en").classList.toggle("active", lang === "en");
+  $("btn-nl").classList.toggle("active", lang === "nl");
+  const d = i18n[lang];
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i18n]").forEach(el => { const v = d[el.dataset.i18n]; if (typeof v === "string") el.textContent = v; });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach(el => { el.placeholder = d[el.dataset.i18nPlaceholder]; });
+  document.querySelectorAll(".participant-input").forEach((inp, i) => inp.placeholder = `${d.personPlaceholder} ${i + 1}`);
+  document.querySelectorAll(".excl-text").forEach(s => s.textContent = d.cantDraw);
+  if (revealPayload) { renderRevealTexts(); renderTargetWishes(); }
+}
+function selectMode(m) {
+  selectedMode = m;
+  $("mode-secret").classList.toggle("active", m === "secret");
+  $("mode-live").classList.toggle("active", m === "live");
+}
+
+/* ---------- Setup ---------- */
+function addParticipant() {
+  const list = $("participants-list");
+  const row = document.createElement("div");
+  row.className = "participant-row";
+  const inp = document.createElement("input");
+  inp.type = "text"; inp.className = "participant-input";
+  inp.placeholder = `${i18n[currentLang].personPlaceholder} ${list.children.length + 1}`;
+  inp.addEventListener("input", refreshExclusionDropdowns);
+  const del = document.createElement("button");
+  del.type = "button"; del.className = "btn-icon"; del.textContent = "✕";
+  del.addEventListener("click", () => { row.remove(); refreshExclusionDropdowns(); });
+  row.append(inp, del);
+  list.appendChild(row);
+}
+function getNames() { return [...document.querySelectorAll(".participant-input")].map(i => i.value.trim()).filter(Boolean); }
+function addExclusion() {
+  const row = document.createElement("div");
+  row.className = "exclusion-row";
+  row.innerHTML = `<select class="excl-a"></select><span class="excl-text">${i18n[currentLang].cantDraw}</span><select class="excl-b"></select><button type="button" class="btn-icon">✕</button>`;
+  row.querySelector("button").addEventListener("click", () => row.remove());
+  $("exclusions-list").appendChild(row);
+  refreshExclusionDropdowns();
+}
+function refreshExclusionDropdowns() {
+  const names = [...new Set(getNames())];
+  const opts = names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("");
+  document.querySelectorAll(".exclusion-row").forEach(row => {
+    ["excl-a", "excl-b"].forEach(c => {
+      const sel = row.querySelector("." + c), prev = sel.value;
+      sel.innerHTML = opts;
+      if (names.includes(prev)) sel.value = prev;
+    });
+  });
+}
+
+/* ---------- Draw ---------- */
+function solveDraw(names, exclusions) {
+  // Exclusions are mutual: "A cannot draw B" also blocks B drawing A (couples).
+  const blocked = (g, r) => exclusions.some(e => (e.a === g && e.b === r) || (e.a === r && e.b === g));
+  for (let attempt = 0; attempt < 5000; attempt++) {
+    const pool = [...names];
+    for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    const map = {};
+    let ok = true;
+    for (let i = 0; i < names.length; i++) {
+      if (names[i] === pool[i] || blocked(names[i], pool[i])) { ok = false; break; }
+      map[names[i]] = pool[i];
+    }
+    if (ok) return map;
+  }
+  return null;
+}
+function generateDraw() {
+  const err = $("setup-error"); err.style.display = "none";
+  const names = [...new Set(getNames())];
+  if (names.length < 3) { err.textContent = i18n[currentLang].errMin3; err.style.display = "block"; return; }
+  const exclusions = [...document.querySelectorAll(".exclusion-row")].map(r => ({ a: r.querySelector(".excl-a").value, b: r.querySelector(".excl-b").value }));
+  const assignment = solveDraw(names, exclusions);
+  if (!assignment) { err.textContent = i18n[currentLang].errImpossible; err.style.display = "block"; return; }
+
+  const groupName = $("event-name").value.trim() || "Christmas 2026";
+  const budget = $("budget").value.trim(), date = $("event-date").value;
+  const groupId = Math.random().toString(36).slice(2, 10);
+  const base = location.origin + location.pathname;
+  const d = i18n[currentLang];
+  const box = $("links-container"); box.innerHTML = "";
+
+  names.forEach(giver => {
+    const enc = encodePayload({ g: giver, r: assignment[giver], e: groupName, b: budget, t: date, m: selectedMode, id: groupId });
+    const url = `${base}?d=${enc}&lang=${currentLang}`;
+    const item = document.createElement("div");
+    item.className = "link-item";
+    item.innerHTML = `<strong>${escapeHtml(giver)}</strong><div class="link-actions"><button type="button" class="btn-small copy"></button><a class="btn-small whatsapp" target="_blank" rel="noopener"></a></div>`;
+    const copyBtn = item.querySelector(".copy"), wa = item.querySelector(".whatsapp");
+    copyBtn.textContent = d.copyLink;
+    wa.textContent = "💬 " + d.whatsapp;
+    wa.href = "https://wa.me/?text=" + encodeURIComponent(d.waShareMsg(giver, groupName, url));
+    copyBtn.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(url); } catch (e) { prompt("Copy:", url); }
+      const dd = i18n[currentLang];
+      copyBtn.textContent = dd.copied; copyBtn.classList.add("copied");
+      setTimeout(() => { copyBtn.textContent = i18n[currentLang].copyLink; copyBtn.classList.remove("copied"); }, 1800);
+    });
+    box.appendChild(item);
+  });
+  $("setup-view").classList.add("hidden");
+  $("share-view").classList.remove("hidden");
+}
+function resetAll() { $("share-view").classList.add("hidden"); $("setup-view").classList.remove("hidden"); }
+
+/* ---------- Reveal & wishlists ---------- */
+function renderRevealTexts() {
+  const d = i18n[currentLang], p = revealPayload;
+  $("reveal-event-title").textContent = p.e;
+  $("reveal-greeting").textContent = d.helloName(p.g);
+  $("target-name").textContent = p.r;
+  $("target-wishlist-heading").textContent = d.targetWishTitle(p.r);
+  let html = "";
+  if (p.b) html += `<span class="pill">${d.budgetPill(escapeHtml(p.b))}</span>`;
+  if (p.t) html += `<span class="pill">${d.datePill(escapeHtml(p.t))}</span>`;
+  $("event-meta-pills").innerHTML = html;
+}
+function openGiftBox() { $("unrevealed-state").classList.add("hidden"); $("revealed-state").classList.remove("hidden"); }
+let targetWishes = [];
+function renderTargetWishes() {
+  const list = $("target-wishes-list");
+  list.innerHTML = targetWishes.length
+    ? targetWishes.map(w => `<div class="wish-item">🎁 ${escapeHtml(w)}</div>`).join("")
+    : `<p style="font-size:.88rem;color:var(--text-muted)">${i18n[currentLang].noWishesYet}</p>`;
+}
+function renderMyWishes() {
+  const list = $("my-wishes-list");
+  list.innerHTML = myWishes.map((w, i) => `<div class="wish-item"><span>${escapeHtml(w)}</span><button type="button" data-i="${i}" style="border:none;background:none;color:#9ca3af;cursor:pointer">✕</button></div>`).join("");
+  list.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+    myWishes.splice(+b.dataset.i, 1); saveMine(); renderMyWishes();
+  }));
+}
+function saveMine() { CloudSync.saveWishes(revealPayload.id, sanitizeKey(revealPayload.g), myWishes); }
+function addWishItem() {
+  const inp = $("new-wish-input"), v = inp.value.trim();
+  if (!v) return;
+  myWishes.push(v); inp.value = ""; saveMine(); renderMyWishes();
+}
+async function initLiveWishlists() {
+  await ready;
+  const id = revealPayload.id;
+  CloudSync.subscribeWishes(id, sanitizeKey(revealPayload.r), w => { targetWishes = w || []; renderTargetWishes(); });
+  CloudSync.subscribeWishes(id, sanitizeKey(revealPayload.g), w => { myWishes = w || []; renderMyWishes(); });
+}
+function loadRevealView(enc) {
+  try {
+    revealPayload = decodePayload(enc);
+    if (!revealPayload.g || !revealPayload.r) throw new Error("bad");
+  } catch (e) { alert("Invalid or corrupted draw link."); revealPayload = null; return false; }
+  $("setup-view").classList.add("hidden");
+  $("reveal-view").classList.remove("hidden");
+  renderRevealTexts();
+  if (revealPayload.m === "live") { $("live-wishlist-section").classList.remove("hidden"); initLiveWishlists(); }
+  return true;
+}
+
+/* ---------- Init (module scripts are deferred, so the DOM is ready) ---------- */
+Object.assign(window, { setLang, selectMode, addParticipant, addExclusion, generateDraw, resetAll, openGiftBox, addWishItem });
+const params = new URLSearchParams(location.search);
+const urlLang = params.get("lang");
+if (urlLang && i18n[urlLang]) currentLang = urlLang;
+const enc = params.get("d");
+if (!(enc && loadRevealView(enc))) for (let i = 0; i < 4; i++) addParticipant();
+setLang(currentLang);
+</script>
+</body>
+</html>
