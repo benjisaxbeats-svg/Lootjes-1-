@@ -104,6 +104,7 @@ input:focus,select:focus{outline:none;border-color:var(--forest)}
       <button type="button" class="btn-secondary" onclick="addExclusion()" data-i18n="addExclusionBtn"></button>
     </div>
     <div class="error-msg" id="setup-error"></div>
+    <button type="button" class="btn-secondary" id="save-form-btn" onclick="saveForm(true)" data-i18n="saveFormBtn"></button>
     <button type="button" class="btn-primary" onclick="generateDraw()" data-i18n="drawBtn"></button>
   </div>
 
@@ -111,6 +112,8 @@ input:focus,select:focus{outline:none;border-color:var(--forest)}
   <div id="share-view" class="card hidden">
     <h2 data-i18n="shareTitle"></h2>
     <p class="subtitle" data-i18n="shareDesc"></p>
+    <button type="button" class="btn-primary" style="margin-bottom:8px" onclick="downloadBackup()" data-i18n="saveBtn"></button>
+    <p class="subtitle" style="font-size:.82rem" data-i18n="savedNote"></p>
     <div id="links-container"></div>
     <button type="button" class="btn-secondary" style="margin-top:12px" onclick="resetAll()" data-i18n="startOverBtn"></button>
   </div>
@@ -198,6 +201,11 @@ const i18n = {
     exclusionsLabel: "Exclusions (Optional)", addExclusionBtn: "+ Add Rule",
     drawBtn: "🎲 Draw Names & Generate Links", shareTitle: "All Names Drawn! 🎉",
     shareDesc: "Send each person their private link via WhatsApp or text. Don't open anyone else's link, or you'll spoil the surprise!",
+    saveBtn: "💾 Save Backup File",
+    saveFormBtn: "💾 Save My Names & Settings",
+    formSaved: "Saved ✓",
+    savedNote: "Your draw is also saved automatically in this browser, so closing the page won't lose it. The backup file contains ALL links, so keep it private.",
+    confirmNew: "This erases the saved draw. Make sure everyone has their link. Continue?",
     startOverBtn: "← Start a New Draw", tapPrompt: "Make sure nobody is peeking over your shoulder!",
     openGiftBtn: "🎁 Tap to Open Your Secret Draw", youDrewText: "You are buying a Christmas gift for:",
     liveBadge: "Live", targetWishSub: "Gift ideas added by your drawn person:",
@@ -224,6 +232,11 @@ const i18n = {
     exclusionsLabel: "Uitsluitingen (Optioneel)", addExclusionBtn: "+ Regel toevoegen",
     drawBtn: "🎲 Lootjes Trekken & Links Maken", shareTitle: "De Lootjes Zijn Getrokken! 🎉",
     shareDesc: "Stuur iedereen de persoonlijke link via WhatsApp of sms. Open niemands link, anders is de verrassing weg!",
+    saveBtn: "💾 Bewaar Back-upbestand",
+    saveFormBtn: "💾 Bewaar Mijn Namen & Instellingen",
+    formSaved: "Bewaard ✓",
+    savedNote: "De loting wordt ook automatisch in deze browser bewaard, dus sluiten is niet erg. Het back-upbestand bevat ALLE links, houd het dus geheim.",
+    confirmNew: "Hiermee wis je de bewaarde loting. Heeft iedereen zijn link? Doorgaan?",
     startOverBtn: "← Nieuwe Loting Starten", tapPrompt: "Zorg dat er niemand over je schouder meekijkt!",
     openGiftBtn: "🎁 Tik om je Lootje te Openen", youDrewText: "Jij koopt een kerstcadeau voor:",
     liveBadge: "Live", targetWishSub: "Cadeau-ideeën van jouw getrokken lootje:",
@@ -240,6 +253,8 @@ const i18n = {
   }
 };
 
+const SAVE_KEY = "lootjes_last_draw", FORM_KEY = "lootjes_form";
+let currentDraw = null;
 let currentLang = "en", selectedMode = "secret", revealPayload = null, myWishes = [];
 const $ = id => document.getElementById(id);
 
@@ -343,12 +358,18 @@ function generateDraw() {
   const budget = $("budget").value.trim(), date = $("event-date").value;
   const groupId = Math.random().toString(36).slice(2, 10);
   const base = location.origin + location.pathname;
+  const list = names.map(giver => {
+    const enc = encodePayload({ g: giver, r: assignment[giver], e: groupName, b: budget, t: date, m: selectedMode, id: groupId });
+    return { giver, url: `${base}?d=${enc}&lang=${currentLang}` };
+  });
+  currentDraw = { list, groupName, lang: currentLang };
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(currentDraw)); } catch (e) {}
+  renderLinks(list, groupName);
+}
+function renderLinks(list, groupName) {
   const d = i18n[currentLang];
   const box = $("links-container"); box.innerHTML = "";
-
-  names.forEach(giver => {
-    const enc = encodePayload({ g: giver, r: assignment[giver], e: groupName, b: budget, t: date, m: selectedMode, id: groupId });
-    const url = `${base}?d=${enc}&lang=${currentLang}`;
+  list.forEach(({ giver, url }) => {
     const item = document.createElement("div");
     item.className = "link-item";
     item.innerHTML = `<strong>${escapeHtml(giver)}</strong><div class="link-actions"><button type="button" class="btn-small copy"></button><a class="btn-small whatsapp" target="_blank" rel="noopener"></a></div>`;
@@ -358,8 +379,7 @@ function generateDraw() {
     wa.href = "https://wa.me/?text=" + encodeURIComponent(d.waShareMsg(giver, groupName, url));
     copyBtn.addEventListener("click", async () => {
       try { await navigator.clipboard.writeText(url); } catch (e) { prompt("Copy:", url); }
-      const dd = i18n[currentLang];
-      copyBtn.textContent = dd.copied; copyBtn.classList.add("copied");
+      copyBtn.textContent = i18n[currentLang].copied; copyBtn.classList.add("copied");
       setTimeout(() => { copyBtn.textContent = i18n[currentLang].copyLink; copyBtn.classList.remove("copied"); }, 1800);
     });
     box.appendChild(item);
@@ -367,7 +387,51 @@ function generateDraw() {
   $("setup-view").classList.add("hidden");
   $("share-view").classList.remove("hidden");
 }
-function resetAll() { $("share-view").classList.add("hidden"); $("setup-view").classList.remove("hidden"); }
+function downloadBackup() {
+  if (!currentDraw) return;
+  const text = currentDraw.groupName + "\n\n" + currentDraw.list.map(x => `${x.giver}: ${x.url}`).join("\n\n") + "\n";
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
+  a.download = "lootjes-backup.txt";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function saveForm(manual) {
+  const data = {
+    names: [...document.querySelectorAll(".participant-input")].map(i => i.value),
+    event: $("event-name").value, budget: $("budget").value, date: $("event-date").value, mode: selectedMode,
+    excl: [...document.querySelectorAll(".exclusion-row")].map(r => ({ a: r.querySelector(".excl-a").value, b: r.querySelector(".excl-b").value }))
+  };
+  try { localStorage.setItem(FORM_KEY, JSON.stringify(data)); } catch (e) {}
+  if (manual) {
+    const b = $("save-form-btn");
+    b.textContent = i18n[currentLang].formSaved;
+    setTimeout(() => b.textContent = i18n[currentLang].saveFormBtn, 1500);
+  }
+}
+function restoreForm() {
+  let f = null;
+  try { f = JSON.parse(localStorage.getItem(FORM_KEY) || "null"); } catch (e) {}
+  if (!f || !Array.isArray(f.names)) return false;
+  const n = Math.max(4, f.names.length);
+  for (let i = 0; i < n; i++) addParticipant();
+  document.querySelectorAll(".participant-input").forEach((inp, i) => inp.value = f.names[i] || "");
+  $("event-name").value = f.event || ""; $("budget").value = f.budget || ""; $("event-date").value = f.date || "";
+  selectMode(f.mode === "live" ? "live" : "secret");
+  (f.excl || []).forEach(x => {
+    addExclusion();
+    const r = [...document.querySelectorAll(".exclusion-row")].pop();
+    r.querySelector(".excl-a").value = x.a; r.querySelector(".excl-b").value = x.b;
+  });
+  return true;
+}
+function resetAll() {
+  if (!confirm(i18n[currentLang].confirmNew)) return;
+  try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+  currentDraw = null;
+  if (!$("participants-list").children.length && !restoreForm()) for (let i = 0; i < 4; i++) addParticipant();
+  $("share-view").classList.add("hidden"); $("setup-view").classList.remove("hidden");
+}
 
 /* ---------- Reveal & wishlists ---------- */
 function renderRevealTexts() {
@@ -421,12 +485,21 @@ function loadRevealView(enc) {
 }
 
 /* ---------- Init (module scripts are deferred, so the DOM is ready) ---------- */
-Object.assign(window, { setLang, selectMode, addParticipant, addExclusion, generateDraw, resetAll, openGiftBox, addWishItem });
+Object.assign(window, { saveForm, downloadBackup, setLang, selectMode, addParticipant, addExclusion, generateDraw, resetAll, openGiftBox, addWishItem });
 const params = new URLSearchParams(location.search);
 const urlLang = params.get("lang");
 if (urlLang && i18n[urlLang]) currentLang = urlLang;
 const enc = params.get("d");
-if (!(enc && loadRevealView(enc))) for (let i = 0; i < 4; i++) addParticipant();
+if (!(enc && loadRevealView(enc))) {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(SAVE_KEY) || "null"); } catch (e) {}
+  if (saved && saved.list) {
+    currentDraw = saved;
+    if (!urlLang && i18n[saved.lang]) currentLang = saved.lang;
+    renderLinks(saved.list, saved.groupName);
+  } else if (!restoreForm()) for (let i = 0; i < 4; i++) addParticipant();
+  ["input", "change"].forEach(ev => $("setup-view").addEventListener(ev, () => saveForm(false)));
+}
 setLang(currentLang);
 </script>
 </body>
